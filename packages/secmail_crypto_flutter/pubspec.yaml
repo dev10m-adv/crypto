@@ -23,3 +23,31 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+
+# Platform packages are not published to pub.dev at fork versions; resolve from the same repo.
+dependency_overrides:
+  flutter_secure_storage_darwin:
+    git:
+      url: https://github.com/fl-start/flutter_secure_storage.git
+      ref: develop
+      path: flutter_secure_storage_darwin
+  flutter_secure_storage_linux:
+    git:
+      url: https://github.com/fl-start/flutter_secure_storage.git
+      ref: develop
+      path: flutter_secure_storage_linux
+  flutter_secure_storage_platform_interface:
+    git:
+      url: https://github.com/fl-start/flutter_secure_storage.git
+      ref: develop
+      path: flutter_secure_storage_platform_interface
+  flutter_secure_storage_web:
+    git:
+      url: https://github.com/fl-start/flutter_secure_storage.git
+      ref: develop
+      path: flutter_secure_storage_web
+  flutter_secure_storage_windows:
+    git:
+      url: https://github.com/fl-start/flutter_secure_storage.git
+      ref: develop
+      path: flutter_secure_storage_windows

@@ -149,14 +149,11 @@ class SmimeLibcryptoBackend implements ISmimeBackend {
         );
 
         final sig = arena.allocate<Uint8>(sigLen.value);
+        // Finalize using buffered data from EVP_DigestSignUpdate only.
+        // Passing [data] again would re-hash and produce a signature the
+        // pubkey server (node-forge PKCS#1 v1.5) cannot verify.
         opensslCheck(
-          openssl.EVP_DigestSign(
-            ctx,
-            sig.cast(),
-            sigLen,
-            dataPtr.cast(),
-            data.length,
-          ),
+          openssl.EVP_DigestSign(ctx, sig.cast(), sigLen, nullptr, 0),
           'EVP_DigestSign failed',
         );
         return Uint8List.fromList(sig.asTypedList(sigLen.value));

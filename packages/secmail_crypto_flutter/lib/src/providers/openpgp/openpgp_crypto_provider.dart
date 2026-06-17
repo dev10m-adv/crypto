@@ -21,7 +21,11 @@ import 'worker/openpgp_worker_pool.dart';
 /// Key format:
 ///   [CryptoKey.rawBytes] = UTF-8 bytes of the ASCII-armored OpenPGP key block.
 class OpenPgpCryptoProvider
-    implements ICryptoProvider, IKeyInspectionProvider, IMessageInspectionProvider {
+    implements
+        ICryptoProvider,
+        IKeyInspectionProvider,
+        IMessageInspectionProvider,
+        IPubkeyOpenPgpPayloadSigner {
   final OpenPgpWorkerPool _pool;
   final CryptoLogger _log;
 
@@ -171,6 +175,38 @@ class OpenPgpCryptoProvider
       _log.error('OpenPGP sign failed', e);
       throw CryptoOperationException(
         'OpenPGP sign failed: $e',
+        algorithm: algorithm,
+        cause: e,
+      );
+    }
+  }
+
+  @override
+  Future<Uint8List> signPubkeyPayloadProof({
+    required Uint8List payloadUtf8,
+    required CryptoKey signingKey,
+    required String passphrase,
+  }) async {
+    _assertKeyType(signingKey, KeyType.privateKey);
+    if (passphrase.isEmpty) {
+      throw const CryptoArgumentException(
+        'Passphrase is required for OpenPGP pubkey upload proofs.',
+      );
+    }
+    try {
+      final result = await _pool.run(
+        op: OpenPgpOp.signBytesToString,
+        payload: {
+          'data': TransferableTypedData.fromList([payloadUtf8]),
+          'signingKey': TransferableTypedData.fromList([signingKey.rawBytes]),
+          'passphrase': passphrase,
+        },
+      );
+      return (result as TransferableTypedData).materialize().asUint8List();
+    } catch (e) {
+      _log.error('OpenPGP pubkey payload sign failed', e);
+      throw CryptoOperationException(
+        'OpenPGP pubkey payload sign failed: $e',
         algorithm: algorithm,
         cause: e,
       );

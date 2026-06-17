@@ -129,6 +129,10 @@ class CryptoSdk {
   /// Returns true if a provider is registered for [algorithm].
   bool hasProvider(CryptoAlgorithm algorithm) => _registry.has(algorithm);
 
+  /// Registered provider for [algorithm], or null when absent.
+  ICryptoProvider? providerFor(CryptoAlgorithm algorithm) =>
+      _registry.find(algorithm);
+
   /// All algorithms with a registered provider.
   List<CryptoAlgorithm> get registeredAlgorithms =>
       _registry.registeredAlgorithms;

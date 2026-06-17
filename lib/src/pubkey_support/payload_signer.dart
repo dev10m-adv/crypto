@@ -8,6 +8,7 @@ import '../providers/smime/backend/smime_libcrypto_backend.dart';
 import '../sdk/crypto_sdk_impl.dart';
 import 'algorithm_names.dart';
 import 'encoding.dart';
+import 'i_pubkey_openpgp_payload_signer.dart';
 
 /// Signs pubkey API payload strings using an initialized [CryptoSdk].
 ///
@@ -28,13 +29,12 @@ class PubkeyPayloadSigner {
     required CryptoKey signingPrivateKey,
     required String sigFamily,
     String? passphrase,
-  }) =>
-      signPayloadString(
-        payloadString: payloadB64,
-        signingPrivateKey: signingPrivateKey,
-        sigFamily: sigFamily,
-        passphrase: passphrase,
-      );
+  }) => signPayloadString(
+    payloadString: payloadB64,
+    signingPrivateKey: signingPrivateKey,
+    sigFamily: sigFamily,
+    passphrase: passphrase,
+  );
 
   /// Detached signature over [payloadString], base64url-encoded for the server.
   ///
@@ -52,19 +52,45 @@ class PubkeyPayloadSigner {
 
     final signatureBytes = switch (sigFamily) {
       PubkeySigFamily.smime => await _signSmimeDetached(
-          payloadBytes: payloadBytes,
-          signingPrivateKey: signingPrivateKey,
-        ),
-      PubkeySigFamily.openPgp => await _sdk.sign(
-          data: payloadBytes,
-          signingKey: signingPrivateKey,
-          algorithm: CryptoAlgorithm.openPgp,
-          passphrase: passphrase,
-        ),
+        payloadBytes: payloadBytes,
+        signingPrivateKey: signingPrivateKey,
+      ),
+      PubkeySigFamily.openPgp => await _signOpenPgpDetached(
+        payloadBytes: payloadBytes,
+        signingPrivateKey: signingPrivateKey,
+        passphrase: passphrase,
+      ),
       _ => throw ArgumentError('Unsupported sigFamily: $sigFamily'),
     };
 
     return encodeBase64Url(signatureBytes);
+  }
+
+  Future<Uint8List> _signOpenPgpDetached({
+    required Uint8List payloadBytes,
+    required CryptoKey signingPrivateKey,
+    String? passphrase,
+  }) async {
+    if (passphrase == null || passphrase.isEmpty) {
+      throw ArgumentError('Passphrase is required for OpenPGP signing.');
+    }
+
+    if (_sdk.providerFor(CryptoAlgorithm.openPgp)
+        case final IPubkeyOpenPgpPayloadSigner signer) {
+      return signer.signPubkeyPayloadProof(
+        payloadUtf8: payloadBytes,
+        signingKey: signingPrivateKey,
+        passphrase: passphrase,
+      );
+    }
+
+    // Non-Flutter environments: raw detached bytes (may not match pubkey server).
+    return _sdk.sign(
+      data: payloadBytes,
+      signingKey: signingPrivateKey,
+      algorithm: CryptoAlgorithm.openPgp,
+      passphrase: passphrase,
+    );
   }
 
   Future<Uint8List> _signSmimeDetached({

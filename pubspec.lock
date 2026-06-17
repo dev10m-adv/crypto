@@ -220,9 +220,11 @@ packages:
   openssl:
     dependency: "direct main"
     description:
-      path: "../openssl-dart"
-      relative: true
-    source: path
+      path: "."
+      ref: master
+      resolved-ref: "13af18beaca7076c2e93c06a4f3b7145c18c6bdd"
+      url: "https://github.com/dev10m-adv/openssl-test.git"
+    source: git
     version: "1.2.5"
   package_config:
     dependency: transitive

@@ -17,6 +17,7 @@ enum OpenPgpOp {
   encrypt,
   encryptString,
   sign,
+  signBytesToString,
   verify,
   getPublicKeyMetadata,
   getPrivateKeyMetadata,
@@ -66,6 +67,8 @@ void openPgpWorkerMain(SendPort mainSendPort) {
           result = await _encryptString(payload);
         case OpenPgpOp.sign:
           result = await _sign(payload);
+        case OpenPgpOp.signBytesToString:
+          result = await _signBytesToString(payload);
         case OpenPgpOp.verify:
           result = await _verify(payload);
         case OpenPgpOp.getPublicKeyMetadata:
@@ -137,6 +140,15 @@ Future<TransferableTypedData> _sign(Map<String, Object?> p) async {
     p['passphrase'] as String,
   );
   return TransferableTypedData.fromList([signature]);
+}
+
+Future<TransferableTypedData> _signBytesToString(Map<String, Object?> p) async {
+  final armored = await OpenPGP.signBytesToString(
+    _bytes(p['data']),
+    utf8.decode(_bytes(p['signingKey'])),
+    p['passphrase'] as String,
+  );
+  return TransferableTypedData.fromList([utf8.encode(armored)]);
 }
 
 Future<bool> _verify(Map<String, Object?> p) async {

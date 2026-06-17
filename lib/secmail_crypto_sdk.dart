@@ -45,6 +45,7 @@ export 'src/pubkey_support/algorithm_names.dart';
 export 'src/pubkey_support/body_hash.dart';
 export 'src/pubkey_support/decrypt_challenge.dart';
 export 'src/pubkey_support/encoding.dart';
+export 'src/pubkey_support/i_pubkey_openpgp_payload_signer.dart';
 export 'src/pubkey_support/key_mapper.dart';
 export 'src/pubkey_support/payload_signer.dart';
 export 'src/pubkey_support/upload_support.dart';

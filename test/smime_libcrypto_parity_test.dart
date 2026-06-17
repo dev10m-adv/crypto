@@ -48,6 +48,7 @@ void main() {
       expect(libSig.length, 256);
       expect(cliSig, isNotEmpty);
       expect(cliSig.length, 256);
+      expect(libSig, cliSig, reason: 'libcrypto detached sign must match openssl dgst');
     });
 
     test('CMS encrypt/decrypt round-trip', () async {

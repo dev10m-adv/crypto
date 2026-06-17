@@ -11,8 +11,14 @@ dependencies:
   crypto: ^3.0.7
   ffi: ^2.1.4
   openssl:
-    path: ../openssl-dart
+    # path: ../openssl-dart
     # path: ../../../../openssl/openssl-dart
+    git:
+      url: https://github.com/dev10m-adv/openssl-test.git
+      ref: master
+    # git:
+    #   url: https://github.com/dev10m-adv/openssl-test.git
+    #   ref: master
 
 dev_dependencies:
   lints: ^6.0.0
